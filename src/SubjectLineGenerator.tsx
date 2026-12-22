@@ -1,25 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import subjectLinesData from './subject-lines.json';
 
 interface SubjectLineData {
   [key: string]: string[];
 }
 
+const subjectLineData: SubjectLineData = subjectLinesData;
+const styles = Object.keys(subjectLineData);
+
 const SubjectLineGenerator = () => {
   const [subjectLine, setSubjectLine] = useState<string>("");
-  const [subjectLineData, setSubjectLineData] = useState<SubjectLineData>({});
-  const [styles, setStyles] = useState<string[]>([]);
-  const [selectedStyle, setSelectedStyle] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(true);
+  const [selectedStyle, setSelectedStyle] = useState<string>(styles[0]);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
-
-  useEffect(() => {
-    setSubjectLineData(subjectLinesData as SubjectLineData);
-    const styleKeys = Object.keys(subjectLinesData);
-    setStyles(styleKeys);
-    setSelectedStyle(styleKeys[0]);
-    setLoading(false);
-  }, []);
 
   const generateSubjectLine = () => {
     if (!subjectLineData[selectedStyle]) return;
@@ -51,14 +43,6 @@ const SubjectLineGenerator = () => {
       }, 2000);
     }
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 flex items-center justify-center">
-        <div className="text-white text-2xl font-bold animate-pulse">Loading...</div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 flex items-center justify-center p-4 relative overflow-hidden">
