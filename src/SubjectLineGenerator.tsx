@@ -45,7 +45,7 @@ const SubjectLineGenerator = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen w-full bg-linear-to-br/srgb from-purple-600 via-pink-600 to-orange-500 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-10 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
@@ -58,7 +58,7 @@ const SubjectLineGenerator = () => {
         <div className="text-center mb-12">
           <h1 className="text-6xl md:text-7xl font-black text-white mb-4 tracking-tight drop-shadow-2xl">
             Subject Line
-            <span className="block bg-gradient-to-r from-yellow-300 to-orange-400 bg-clip-text text-transparent">
+            <span className="block bg-linear-to-r/srgb from-yellow-300 to-orange-400 bg-clip-text text-transparent">
               Generator ⚡
             </span>
           </h1>
@@ -80,7 +80,7 @@ const SubjectLineGenerator = () => {
                 className={`px-6 py-3 rounded-full font-bold transition-all duration-300 transform hover:scale-105 ${
                   selectedStyle === style
                     ? 'bg-white text-purple-600 shadow-2xl scale-105'
-                    : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm'
+                    : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-xs'
                 }`}
               >
                 {style}
@@ -93,7 +93,7 @@ const SubjectLineGenerator = () => {
         {subjectLine && (
           <div className="bg-white/95 backdrop-blur-lg rounded-3xl shadow-2xl p-8 mb-8 transform transition-all duration-500 hover:scale-[1.02]">
             <div className="flex items-start gap-4">
-              <div className="text-4xl flex-shrink-0">📧</div>
+              <div className="text-4xl shrink-0">📧</div>
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-bold text-purple-600 uppercase tracking-wider">
@@ -107,7 +107,7 @@ const SubjectLineGenerator = () => {
                     📋 Copy
                   </button>
                 </div>
-                <p className={`text-2xl md:text-3xl font-bold text-gray-800 leading-tight ${isAnimating ? 'blur-sm' : ''} transition-all duration-200`}>
+                <p className={`text-2xl md:text-3xl font-bold text-gray-800 leading-tight ${isAnimating ? 'blur-xs' : ''} transition-all duration-200`}>
                   {subjectLine}
                 </p>
               </div>
@@ -117,7 +117,7 @@ const SubjectLineGenerator = () => {
 
         {/* Generate Button */}
         <button
-          className="w-full bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 font-black text-2xl py-6 px-8 rounded-2xl shadow-2xl hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 hover:from-yellow-300 hover:to-orange-400 active:scale-95 relative overflow-hidden group"
+          className="w-full bg-linear-to-r/srgb from-yellow-400 to-orange-500 text-gray-900 font-black text-2xl py-6 px-8 rounded-2xl shadow-2xl hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 hover:from-yellow-300 hover:to-orange-400 active:scale-95 relative overflow-hidden group"
           onClick={generateSubjectLine}
           disabled={isAnimating}
         >
@@ -135,7 +135,7 @@ const SubjectLineGenerator = () => {
               </>
             )}
           </span>
-          <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+          <div className="absolute inset-0 bg-linear-to-r/srgb from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
         </button>
 
         {/* Tips */}
