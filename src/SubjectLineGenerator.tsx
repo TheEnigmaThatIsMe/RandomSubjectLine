@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import subjectLinesData from './subject-lines.json';
+import { getCandidates, styles, type Fields } from "./subjectLines.ts";
 
-interface SubjectLineData {
-  [key: string]: string[];
-}
-
-const subjectLineData: SubjectLineData = subjectLinesData;
-const styles = Object.keys(subjectLineData);
+const fieldInputs: { name: keyof Fields; label: string; example: string }[] = [
+  { name: "topic", label: "Topic", example: "iced coffee" },
+  { name: "company", label: "Company", example: "Acme" },
+];
 
 const copyLabels = {
   idle: "📋 Copy",
@@ -17,6 +15,7 @@ const copyLabels = {
 const SubjectLineGenerator = () => {
   const [subjectLine, setSubjectLine] = useState<string>("");
   const [selectedStyle, setSelectedStyle] = useState<string>(styles[0]);
+  const [fields, setFields] = useState<Fields>({ topic: "", company: "" });
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [copyStatus, setCopyStatus] = useState<keyof typeof copyLabels>("idle");
   const spinInterval = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -40,8 +39,10 @@ const SubjectLineGenerator = () => {
   };
 
   const generateSubjectLine = () => {
-    // Leave out the current line so the same one never comes up twice in a row
-    const candidates = subjectLineData[selectedStyle].filter((line) => line !== subjectLine);
+    // A second spin would leave the first one running with no way to stop it
+    if (isAnimating) return;
+
+    const candidates = getCandidates(selectedStyle, fields, subjectLine);
     if (candidates.length === 0) return;
 
     setIsAnimating(true);
@@ -80,8 +81,8 @@ const SubjectLineGenerator = () => {
 
       <div className="max-w-4xl w-full relative z-10">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-6xl md:text-7xl font-black text-white mb-4 tracking-tight drop-shadow-2xl">
+        <div className="text-center mb-6">
+          <h1 className="text-5xl sm:text-6xl font-black text-white mb-3 tracking-tight drop-shadow-2xl">
             Subject Line
             <span className="block bg-linear-to-r/srgb from-yellow-300 to-orange-400 bg-clip-text text-transparent">
               Generator ⚡
@@ -93,7 +94,7 @@ const SubjectLineGenerator = () => {
         </div>
 
         {/* Style Selector */}
-        <div className="mb-8">
+        <div className="mb-6">
           <label className="block text-white text-lg font-bold mb-3 text-center">
             Choose Your Vibe
           </label>
@@ -102,7 +103,7 @@ const SubjectLineGenerator = () => {
               <button
                 key={style}
                 onClick={() => selectStyle(style)}
-                className={`px-6 py-3 rounded-full font-bold transition-all duration-300 transform hover:scale-105 ${
+                className={`px-4 py-2 sm:px-6 sm:py-3 rounded-full font-bold transition-all duration-300 transform hover:scale-105 ${
                   selectedStyle === style
                     ? 'bg-white text-purple-600 shadow-2xl scale-105'
                     : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-xs'
@@ -114,12 +115,46 @@ const SubjectLineGenerator = () => {
           </div>
         </div>
 
+        {/* Optional Fields */}
+        <form
+          id="subject-line-form"
+          className="mb-6 max-w-2xl mx-auto"
+          onSubmit={(event) => {
+            event.preventDefault();
+            generateSubjectLine();
+          }}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            {fieldInputs.map(({ name, label, example }) => (
+              <div key={name}>
+                <label htmlFor={name} className="block text-white font-bold mb-2">
+                  {label}
+                </label>
+                <input
+                  id={name}
+                  type="text"
+                  value={fields[name]}
+                  onChange={(event) => setFields({ ...fields, [name]: event.target.value })}
+                  placeholder={`e.g. ${example}`}
+                  maxLength={40}
+                  autoComplete="off"
+                  aria-describedby="fields-hint"
+                  className="w-full px-4 py-3 rounded-xl bg-white/95 text-gray-900 placeholder:text-gray-500 shadow-lg outline-none focus:ring-4 focus:ring-yellow-300"
+                />
+              </div>
+            ))}
+          </div>
+          <p id="fields-hint" className="mt-2 text-center text-sm text-white/90">
+            Optional. Fill one in to get lines written around it.
+          </p>
+        </form>
+
         {/* Result Card */}
         {subjectLine && (
-          <div className="bg-white/95 backdrop-blur-lg rounded-3xl shadow-2xl p-8 mb-8 transform transition-all duration-500 hover:scale-[1.02]">
+          <div className="bg-white/95 backdrop-blur-lg rounded-3xl shadow-2xl p-6 mb-6 transform transition-all duration-500 hover:scale-[1.02]">
             <div className="flex items-start gap-4">
               <div className="text-4xl shrink-0">📧</div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-bold text-purple-600 uppercase tracking-wider">
                     Your Subject Line
@@ -132,7 +167,7 @@ const SubjectLineGenerator = () => {
                     {copyLabels[copyStatus]}
                   </button>
                 </div>
-                <p className={`text-2xl md:text-3xl font-bold text-gray-800 leading-tight ${isAnimating ? 'blur-xs' : ''} transition-all duration-200`}>
+                <p className={`text-2xl md:text-3xl font-bold text-gray-800 leading-tight wrap-break-word ${isAnimating ? 'blur-xs' : ''} transition-all duration-200`}>
                   {subjectLine}
                 </p>
               </div>
@@ -142,8 +177,9 @@ const SubjectLineGenerator = () => {
 
         {/* Generate Button */}
         <button
+          type="submit"
+          form="subject-line-form"
           className="w-full bg-linear-to-r/srgb from-yellow-400 to-orange-500 text-gray-900 font-black text-2xl py-6 px-8 rounded-2xl shadow-2xl hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 hover:from-yellow-300 hover:to-orange-400 active:scale-95 relative overflow-hidden group"
-          onClick={generateSubjectLine}
           disabled={isAnimating}
         >
           <span className="relative z-10 flex items-center justify-center gap-3">

@@ -1,6 +1,6 @@
 # 📬 Random Subject Line Generator
 
-A simple React app that picks random email subject lines in a variety of styles. Great for marketers, writers, or anyone looking to spice up their emails.
+A simple React app that picks random email subject lines in a variety of styles, with your own topic and company name if you like. Great for marketers, writers, or anyone looking to spice up their emails.
 
 **[Try the live demo](https://theenigmathatisme.github.io/RandomSubjectLine/)**
 
@@ -18,6 +18,8 @@ A simple React app that picks random email subject lines in a variety of styles.
 - Emoji-Powered
 - Seasonal
 - Professional
+
+✏️ Add a topic, a company name or both to get lines written around them
 
 🎰 Slot machine effect each time you generate a line
 
@@ -50,7 +52,9 @@ The app will be available at [http://localhost:5173/RandomSubjectLine/](http://l
 
 The subject lines live in [`src/subject-lines.json`](src/subject-lines.json), grouped by style. When you click Generate, the app picks a random line from the selected style and never shows the same line twice in a row.
 
-To add a line, add it to a style's list in that file. To add a style, add a new key with its own list, and a button for it appears automatically.
+Some lines are templates that contain `{topic}` or `{company}`, such as `The truth about {topic} will blow your mind`. If you fill in a field, the app picks only from the templates it can complete. If you leave both empty, it picks only from the plain lines.
+
+To add a line or template, add it to a style's list in that file. To add a style, add a new key with its own list, and a button for it appears automatically. Include at least two templates for each field, so there is always a different one to show next.
 
 ## 🛠️ Built With
 
