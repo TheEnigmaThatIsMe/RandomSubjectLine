@@ -1,59 +1,61 @@
 # 📬 Random Subject Line Generator
 
-A simple React app that generates random email subject lines using OpenAI’s GPT model. Great for marketers, writers, or anyone looking to spice up their email campaigns with fresh, engaging subject lines in a variety of styles.
+A simple React app that picks random email subject lines in a variety of styles. Great for marketers, writers, or anyone looking to spice up their emails.
+
+**[Try the live demo](https://theenigmathatisme.github.io/RandomSubjectLine/)**
 
 ## ✨ Features
-🎯 Choose from multiple subject line styles:
--	Funny
--	Serious
--	Random
--	Urgent
--	Friendly
--	Clickbait
--	Inspirational
--	Question-Based
--	Emoji-Powered
 
-🔄 Instantly generate subject lines using OpenAI’s GPT-4o
+🎯 Choose from 11 styles:
+- Funny
+- Serious
+- Random
+- Urgent
+- Friendly
+- Clickbait
+- Inspirational
+- Question-Based
+- Emoji-Powered
+- Seasonal
+- Professional
 
-⚡ Clean UI with Material-UI components
+🎰 Slot machine effect each time you generate a line
 
-💬 Real-time results
+📋 Copy a line to your clipboard with one click
+
+🔒 Runs entirely in your browser, with no account or API key
 
 ## 🚀 Getting Started
 
-Prerequisites:
--	Node.js (v14 or later)
--	npm or yarn
--	An OpenAI API key
+You need [Node.js](https://nodejs.org/) 20.19+ or 22.12+, which includes npm.
 
-## Installation
 ```bash
 git clone https://github.com/TheEnigmaThatIsMe/RandomSubjectLine.git
 cd RandomSubjectLine
 npm install
-```
-
-## Setup
-Create a .env file (or directly replace in the code) and add your OpenAI API key:
-```env
-REACT_APP_OPENAI_API_KEY=your_openai_api_key
-```
-> Note: The current implementation passes the key via the client (with dangerouslyAllowBrowser: true), which is not secure. For production use, implement a backend proxy.
-
-## Run the App
-```bash
 npm run dev
 ```
-The app will be available at [http://localhost:5173/](http://localhost:5173/).
+
+The app will be available at [http://localhost:5173/RandomSubjectLine/](http://localhost:5173/RandomSubjectLine/).
+
+### Other commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Type-check and build the app into `dist` |
+| `npm run preview` | Serve the built app locally |
+| `npm run lint` | Check the code with ESLint |
 
 ## 🧠 How It Works
--	The app uses OpenAI's `chat.completions.create` method with GPT-4o.
--	You select a style from a dropdown.
--	On click, the app sends a prompt like:
-"Generate a friendly email subject line."
--	The AI returns a creative subject line based on the selected style.
 
-## 🛡️ Disclaimer
+The subject lines live in [`src/subject-lines.json`](src/subject-lines.json), grouped by style. When you click Generate, the app picks a random line from the selected style and never shows the same line twice in a row.
 
-This project sends API requests directly from the browser, which can expose your API key. Use a secure backend if deploying publicly.
+To add a line, add it to a style's list in that file. To add a style, add a new key with its own list, and a button for it appears automatically.
+
+## 🛠️ Built With
+
+React, TypeScript, Vite and Tailwind CSS.
+
+## 📦 Deployment
+
+Every push to `master` builds the app and deploys it to GitHub Pages.

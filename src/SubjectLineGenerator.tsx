@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import subjectLinesData from './subject-lines.json';
 
 interface SubjectLineData {
@@ -8,39 +8,64 @@ interface SubjectLineData {
 const subjectLineData: SubjectLineData = subjectLinesData;
 const styles = Object.keys(subjectLineData);
 
+const copyLabels = {
+  idle: "📋 Copy",
+  copied: "✓ Copied!",
+  failed: "⚠️ Copy failed",
+};
+
 const SubjectLineGenerator = () => {
   const [subjectLine, setSubjectLine] = useState<string>("");
   const [selectedStyle, setSelectedStyle] = useState<string>(styles[0]);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const [copyStatus, setCopyStatus] = useState<keyof typeof copyLabels>("idle");
+  const spinInterval = useRef<ReturnType<typeof setInterval>>(undefined);
+
+  // Return the copy button to its default label after a moment
+  useEffect(() => {
+    if (copyStatus === "idle") return;
+    const timeout = setTimeout(() => setCopyStatus("idle"), 2000);
+    return () => clearTimeout(timeout);
+  }, [copyStatus]);
+
+  const selectStyle = (style: string) => {
+    if (style === selectedStyle) return;
+
+    // Stop any spin and clear the result, since both belong to the old style
+    clearInterval(spinInterval.current);
+    setIsAnimating(false);
+    setSubjectLine("");
+    setCopyStatus("idle");
+    setSelectedStyle(style);
+  };
 
   const generateSubjectLine = () => {
-    if (!subjectLineData[selectedStyle]) return;
-    
+    // Leave out the current line so the same one never comes up twice in a row
+    const candidates = subjectLineData[selectedStyle].filter((line) => line !== subjectLine);
+    if (candidates.length === 0) return;
+
     setIsAnimating(true);
-    
+    setCopyStatus("idle");
+
     // Create a slot machine effect
     let counter = 0;
-    const interval = setInterval(() => {
-      const selectedLines = subjectLineData[selectedStyle];
-      const randomIndex = Math.floor(Math.random() * selectedLines.length);
-      setSubjectLine(selectedLines[randomIndex]);
+    spinInterval.current = setInterval(() => {
+      setSubjectLine(candidates[Math.floor(Math.random() * candidates.length)]);
       counter++;
-      
+
       if (counter > 8) {
-        clearInterval(interval);
+        clearInterval(spinInterval.current);
         setIsAnimating(false);
       }
     }, 100);
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(subjectLine);
-    const button = document.getElementById('copy-btn');
-    if (button) {
-      button.textContent = '✓ Copied!';
-      setTimeout(() => {
-        button.textContent = '📋 Copy';
-      }, 2000);
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(subjectLine);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
     }
   };
 
@@ -76,7 +101,7 @@ const SubjectLineGenerator = () => {
             {styles.map((style) => (
               <button
                 key={style}
-                onClick={() => setSelectedStyle(style)}
+                onClick={() => selectStyle(style)}
                 className={`px-6 py-3 rounded-full font-bold transition-all duration-300 transform hover:scale-105 ${
                   selectedStyle === style
                     ? 'bg-white text-purple-600 shadow-2xl scale-105'
@@ -100,11 +125,11 @@ const SubjectLineGenerator = () => {
                     Your Subject Line
                   </h3>
                   <button
-                    id="copy-btn"
                     onClick={copyToClipboard}
-                    className="text-sm px-4 py-2 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-full font-semibold transition-colors"
+                    disabled={isAnimating}
+                    className="text-sm px-4 py-2 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    📋 Copy
+                    {copyLabels[copyStatus]}
                   </button>
                 </div>
                 <p className={`text-2xl md:text-3xl font-bold text-gray-800 leading-tight ${isAnimating ? 'blur-xs' : ''} transition-all duration-200`}>
