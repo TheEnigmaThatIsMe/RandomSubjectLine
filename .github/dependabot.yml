@@ -8,6 +8,11 @@ updates:
       # Combine routine updates into one PR; major versions get their own
       npm-minor-and-patch:
         update-types: ['minor', 'patch']
+    ignore:
+      # typescript-eslint only supports TypeScript below 6.1.
+      # Remove this once its peer range allows TypeScript 7.
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
